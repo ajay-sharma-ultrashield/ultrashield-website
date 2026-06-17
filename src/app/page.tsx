@@ -3,6 +3,9 @@ import Hero from '../components/hero';
 import TrustedBy from "@/components/TrustedBy";
 import WhatWeBuild from "@/components/WhatWeBuild";
 import AICapabilities from "@/components/AIcapabilities";
+import WhyUltrashield from "@/components/WhyUltrashield";
+import DevelopmentProcess from "@/components/Developmentprocess";
+import TechStackDiagram from "@/components/Techstack";
 
 
 
@@ -15,6 +18,9 @@ export default function HomePage() {
           <TrustedBy/>
           <WhatWeBuild/>
           <AICapabilities/>
+          <WhyUltrashield/>
+          {/* <DevelopmentProcess/> */}
+          <TechStackDiagram/>
       </main>
     </>
   );

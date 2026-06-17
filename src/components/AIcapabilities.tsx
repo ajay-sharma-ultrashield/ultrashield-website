@@ -19,7 +19,6 @@ type OrbitRingProps = {
   direction: "clockwise" | "counter";
   speed: number;
   glowColor: string;
-  particleCount: number;
   index: number;
 };
 
@@ -53,8 +52,7 @@ const ORBIT_LABELS: OrbitLabel[][] = [
 ];
 
 const PARAGRAPH_SENTENCES = [
-  "Most digital products are now expected to be more intelligent, more personalized, and more efficient.",
-  "Ultrashield helps businesses integrate AI where it creates real product and operational value — not as a gimmick, but as a practical layer of intelligence.",
+  "Most digital products are now expected to be more intelligent, more personalized, and more efficient.","Ultrashield helps businesses integrate AI where it creates real product and operational value — not as a gimmick, but as a practical layer of intelligence.",
   "We work with AI capabilities across mobile apps, SaaS platforms, internal business systems, and customer-facing applications.",
   "Our approach ensures AI becomes a seamless extension of your product, enhancing user experiences and driving measurable business outcomes.",
 ];
@@ -80,7 +78,7 @@ function AnimatedText() {
             ease: "none",
             scrollTrigger: {
               trigger: sentence,
-              start: "top 85%",
+              start: "top 85%",  
               end: "top 55%",
               scrub: 1.2,
             },
@@ -93,7 +91,7 @@ function AnimatedText() {
   }, []);
 
   return (
-    <div ref={containerRef} className="max-w-3xl mx-auto text-center px-6">
+    <div ref={containerRef} className="w-full text-left px-6 ">
       <p className="text-lg md:text-xl leading-relaxed font-light">
         {PARAGRAPH_SENTENCES.map((sentence, i) => (
           <span
@@ -112,9 +110,8 @@ function AnimatedText() {
 
 /* ──────────────────────────── ORBIT RING COMPONENT ──────────────────────────── */
 
-function OrbitRing({ radius, labels, direction, speed, glowColor, particleCount, index }: OrbitRingProps) {
+function OrbitRing({ radius, labels, direction, speed, glowColor, index }: OrbitRingProps) {
   const ringRef = useRef<HTMLDivElement>(null);
-  const particlesRef = useRef<HTMLDivElement[]>([]);
 
   useEffect(() => {
     if (!ringRef.current) return;
@@ -142,36 +139,13 @@ function OrbitRing({ radius, labels, direction, speed, glowColor, particleCount,
       });
     });
 
-    // Particle pulse animation
-    particlesRef.current.forEach((particle, i) => {
-      if (!particle) return;
-      gsap.to(particle, {
-        opacity: 0.3,
-        scale: 1.5,
-        duration: 1.5 + Math.random() * 1,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-        delay: i * 0.3,
-      });
-    });
 
     return () => {
       ringTween.kill();
     };
   }, [direction, speed]);
 
-  // Generate particles
-  const particles = useMemo(() => {
-    return Array.from({ length: particleCount }, (_, i) => {
-      const angle = (i / particleCount) * 360;
-      const rad = (angle * Math.PI) / 180;
-      const x = Math.cos(rad) * radius;
-      const y = Math.sin(rad) * radius;
-      const size = 2 + Math.random() * 3;
-      return { x, y, size, angle };
-    });
-  }, [particleCount, radius]);
+
 
   return (
     <div
@@ -208,7 +182,7 @@ function OrbitRing({ radius, labels, direction, speed, glowColor, particleCount,
           fill="none"
           stroke={`url(#ringGradient-${index})`}
           strokeWidth="1"
-          strokeDasharray="8 4 2 4"
+          
           opacity="0.6"
           filter={`url(#glow-${index})`}
         />
@@ -224,24 +198,7 @@ function OrbitRing({ radius, labels, direction, speed, glowColor, particleCount,
         />
       </svg>
 
-      {/* Particles */}
-      {particles.map((p, i) => (
-        <div
-          key={i}
-          ref={(el) => { if (el) particlesRef.current[i] = el; }}
-          className="absolute rounded-full"
-          style={{
-            width: p.size,
-            height: p.size,
-            left: `calc(50% + ${p.x}px)`,
-            top: `calc(50% + ${p.y}px)`,
-            transform: "translate(-50%, -50%)",
-            backgroundColor: glowColor,
-            boxShadow: `0 0 ${p.size * 3}px ${glowColor}`,
-            opacity: 0.8,
-          }}
-        />
-      ))}
+
 
       {/* Labels */}
       {labels.map((label, i) => {
@@ -283,8 +240,7 @@ export default function AICapabilities() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const orbitContainerRef = useRef<HTMLDivElement>(null);
   const videoContainerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
+  const videoRef = useRef<HTMLImageElement>(null);
 
   /* ── Heading Reveal ── */
   useEffect(() => {
@@ -329,27 +285,8 @@ export default function AICapabilities() {
     return () => ctx.revert();
   }, []);
 
-  /* ── Mouse Parallax ── */
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!orbitContainerRef.current) return;
-    const rect = orbitContainerRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    mouseRef.current.x = (e.clientX - centerX) / rect.width;
-    mouseRef.current.y = (e.clientY - centerY) / rect.height;
-
-    gsap.to(orbitContainerRef.current, {
-      x: mouseRef.current.x * 15,
-      y: mouseRef.current.y * 15,
-      duration: 0.8,
-      ease: "power2.out",
-    });
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [handleMouseMove]);
+  /* ── No Mouse Parallax ── */
+  /* Orbit system stays fixed, does not follow cursor */
 
   return (
     <section
@@ -359,27 +296,27 @@ export default function AICapabilities() {
     >
       {/* Background Glow Gradients */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Top-left blue glow */}
+        {/* Top-left golden glow */}
         <div
           className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full opacity-20"
           style={{
-            background: "radial-gradient(circle, rgba(59,130,246,0.4) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(229,213,74,0.35) 0%, transparent 70%)",
             filter: "blur(80px)",
           }}
         />
-        {/* Bottom-right golden glow */}
+        {/* Bottom-right cyan glow */}
         <div
           className="absolute -bottom-40 -right-40 w-[600px] h-[600px] rounded-full opacity-15"
           style={{
-            background: "radial-gradient(circle, rgba(234,179,8,0.3) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(6,182,212,0.3) 0%, transparent 70%)",
             filter: "blur(80px)",
           }}
         />
-        {/* Center subtle glow */}
+        {/* Center subtle purple glow */}
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full opacity-10"
           style={{
-            background: "radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 60%)",
+            background: "radial-gradient(circle, rgba(139,92,246,0.25) 0%, transparent 60%)",
             filter: "blur(100px)",
           }}
         />
@@ -398,12 +335,12 @@ export default function AICapabilities() {
       />
 
       {/* Content Container */}
-      <div className="relative z-10 pt-32 pb-20 px-4 md:px-8 lg:px-16">
+      <div className="relative z-10 pt-25 pb-20 px-4 md:px-8 lg:px-12">
         {/* ── HEADING ── */}
-        <div className="text-center mb-16 md:mb-24">
+        <div className="text-left mb-6 md:mb-8 pl-5">
           <h1
             ref={headingRef}
-            className="text-3xl md:text-5xl lg:text-6xl font-bold leading-tight max-w-5xl mx-auto opacity-0"
+            className="text-2xl md:text-3xl lg:text-4xl font-semibold leading-tight max-w-5xl opacity-0"
             style={{ color: "#ffffff" }}
           >
             AI Is Not an Add-On. It Is Becoming the{" "}
@@ -423,87 +360,70 @@ export default function AICapabilities() {
         </div>
 
         {/* ── SCROLL-REVEAL PARAGRAPH ── */}
-        <div className="mb-20 md:mb-32">
+        <div className="mb-18 md:mb-28">
           <AnimatedText />
         </div>
 
         {/* ── ORBIT VISUALIZATION ── */}
-        <div className="relative flex items-center justify-center" style={{ minHeight: "700px" }}>
+        <div className="relative flex items-center mt-[40px]  justify-center" style={{ minHeight: "500px" }}>
           <div
             ref={orbitContainerRef}
             className="relative"
-            style={{ width: "700px", height: "700px", maxWidth: "90vw", maxHeight: "90vw" }}
+            style={{ width: "700px", height: "400px", maxWidth: "90vw", maxHeight: "50vw" }}
           >
             {/* Ring 3 - Outer (slow clockwise) */}
             <OrbitRing
-              radius={380}
+              radius={300}
               labels={ORBIT_LABELS[2]}
               direction="clockwise"
               speed={45}
-              glowColor="#3b82f6"
-              particleCount={24}
+              glowColor="#8b5cf6"
               index={2}
             />
 
             {/* Ring 2 - Middle (counter-clockwise) */}
             <OrbitRing
-              radius={280}
+              radius={230}
               labels={ORBIT_LABELS[1]}
               direction="counter"
               speed={35}
               glowColor="#8b5cf6"
-              particleCount={18}
               index={1}
             />
 
             {/* Ring 1 - Inner (fast clockwise) */}
             <OrbitRing
-              radius={130}
+              radius={150}
               labels={ORBIT_LABELS[0]}
               direction="clockwise"
               speed={25}
-              glowColor="#06b6d4"
-              particleCount={12}
+              glowColor="#8b5cf6"
               index={0}
             />
 
-            {/* Center Video */}
+            {/* Center GIF */}
             <div
               ref={videoContainerRef}
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
               style={{
-                width: "160px",
-                height: "160px",
+                width: "120px",
+                height: "120px",
                 borderRadius: "50%",
                 overflow: "hidden",
-                boxShadow: `
-                  0 0 40px rgba(139,92,246,0.5),
-                  0 0 80px rgba(59,130,246,0.3),
-                  0 0 120px rgba(6,182,212,0.2),
-                  inset 0 0 30px rgba(139,92,246,0.3)
-                `,
-                border: "2px solid rgba(139,92,246,0.4)",
               }}
             >
-              <video
+                <img
                 ref={videoRef}
-                autoPlay
-                muted
-                loop
-                playsInline
+                src="/ai.gif"
+                alt="AI Core"
                 className="w-full h-full object-cover"
                 style={{ transform: "scale(1.2)" }}
-              >
-                <source
-                  src="https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-a-futuristic-interface-9968-large.mp4"
-                  type="video/mp4"
-                />
-              </video>
+              />
               {/* Video overlay gradient */}
               <div
                 className="absolute inset-0"
                 style={{
-                  background: "radial-gradient(circle, transparent 40%, rgba(139,92,246,0.3) 100%)",
+                  background: "radial-gradient(circle, transparent 35%, rgba(139,92,246,0.3) 100%)",
                 }}
               />
             </div>
@@ -515,36 +435,12 @@ export default function AICapabilities() {
                 width: "300px",
                 height: "300px",
                 borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%)",
+                background: "radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%)",
                 filter: "blur(40px)",
               }}
             />
 
-            {/* Floating particles around center */}
-            {Array.from({ length: 20 }).map((_, i) => {
-              const angle = (i / 20) * 360;
-              const dist = 180 + Math.random() * 120;
-              const rad = (angle * Math.PI) / 180;
-              const x = Math.cos(rad) * dist;
-              const y = Math.sin(rad) * dist;
-              return (
-                <div
-                  key={`float-${i}`}
-                  className="absolute rounded-full"
-                  style={{
-                    width: 1 + Math.random() * 2,
-                    height: 1 + Math.random() * 2,
-                    left: `calc(50% + ${x}px)`,
-                    top: `calc(50% + ${y}px)`,
-                    background: i % 3 === 0 ? "#3b82f6" : i % 3 === 1 ? "#8b5cf6" : "#06b6d4",
-                    opacity: 0.4 + Math.random() * 0.4,
-                    boxShadow: `0 0 6px ${i % 3 === 0 ? "#3b82f6" : i % 3 === 1 ? "#8b5cf6" : "#06b6d4"}`,
-                    animation: `float ${3 + Math.random() * 4}s ease-in-out infinite`,
-                    animationDelay: `${Math.random() * 3}s`,
-                  }}
-                />
-              );
-            })}
+
           </div>
         </div>
       </div>
@@ -557,13 +453,7 @@ export default function AICapabilities() {
         }}
       />
 
-      {/* CSS Animations */}
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
-          50% { transform: translate(-50%, -50%) translateY(-10px); }
-        }
-      `}</style>
+
     </section>
   );
 }
